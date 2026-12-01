@@ -4,6 +4,11 @@
 
 <mapper namespace="com.example.task.repository.TaskRepository">
     <select id="findAll" resultType="com.example.task.model.TaskRow">
-        SELECT * FROM tasks ORDER BY date, time
+        SELECT * FROM t_tasks ORDER BY due_date, due_time
     </select>
+
+    <insert id="insertTasks">
+        INSERT INTO t_tasks (user_id, title, due_date, due_time)
+        VALUES (#{userId}, #{form.title}, #{form.dueDate}, #{form.dueTime})
+    </insert>
 </mapper>

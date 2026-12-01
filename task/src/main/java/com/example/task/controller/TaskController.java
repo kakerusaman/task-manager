@@ -3,10 +3,13 @@ package com.example.task.controller;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.task.model.Report;
-import com.example.task.model.Task;
+import com.example.task.model.TTask;
 import com.example.task.service.TaskService;
+import com.example.task.form.TaskForm;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +17,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
 
 
 @RestController 
@@ -28,13 +34,24 @@ public class TaskController {
      * @return
      */
     @GetMapping("task")
-    public List<Task> getTask() {
+    public List<TTask> getTask() {
 
         taskService.findTask(LocalDate.now());
         return List.of(
-            new Task(1, "資料を作る", LocalDate.now(), "10:00", true, 1.5,
-                new Report("要約", "説明", "例"))
+            new TTask(1L, 1L, "資料を作る", LocalDate.now(), LocalTime.now(), false, OffsetDateTime.now(),OffsetDateTime.now(),OffsetDateTime.now(),
+            new Report("hgoe", "hoge" , "hoge"))
         );
     }
+
+    /**
+     * タスクの追加
+     */
+    @PostMapping("add")
+    public String addTask(@RequestBody TaskForm task) {
+        //TODO: process POST request
+        boolean returt = taskService.insertTask(1L, task);
+        return "OK!";
+    }
+    
     
 }
