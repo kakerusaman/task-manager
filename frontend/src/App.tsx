@@ -40,7 +40,7 @@ export default function App() {
   const taskCounts = useMemo(() => {
     const counts: Record<string, number> = {}
     tasks.forEach((t) => {
-      counts[t.date] = (counts[t.date] ?? 0) + 1
+      counts[t.dueDate] = (counts[t.dueDate] ?? 0) + 1
     })
     return counts
   }, [tasks])
@@ -49,8 +49,8 @@ export default function App() {
   const selectedTasks = useMemo(
     () =>
       tasks
-        .filter((t) => t.date === selectedKey)
-        .sort((a, b) => (a.time ?? '99:99').localeCompare(b.time ?? '99:99')),
+        .filter((t) => t.dueDate === selectedKey)
+        .sort((a, b) => (a.dueTime ?? '99:99').localeCompare(b.dueTime ?? '99:99')),
     [tasks, selectedKey],
   )
 
@@ -62,17 +62,26 @@ export default function App() {
   const openTask = tasks.find((t) => t.id === openId) ?? null
 
   // タスクを選択中の日に追加する（idはDB連携までの仮採番）
-  const addTask = (title: string, time: string | undefined) => {
-    setTasks((prev) => [
-      ...prev,
-      {
-        id: Math.max(0, ...prev.map((t) => t.id)) + 1,
-        title,
-        date: selectedKey,
-        time,
-        done: false,
-      },
-    ])
+  const addTask = async (title: string, time: string | undefined) => {
+    try {
+      const res = await fetch('/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title,
+          dueDate: selectedKey,   // "YYYY-MM-DD" 形式であること
+          dueTime: time ?? null,
+        }),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+
+      // サーバーが採番した id を含む Task を受け取って追加する
+      const created: Task = await res.json()
+      setTasks((prev) => [...prev, created])
+    } catch (e) {
+      console.error('追加エラー:', e)
+      alert('タスクの追加に失敗しました')
+    }
   }
 
   const deleteTask = (id: number) => setTasks((prev) => prev.filter((t) => t.id !== id))

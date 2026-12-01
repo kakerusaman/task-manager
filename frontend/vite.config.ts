@@ -7,6 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/task': 'http://localhost:8080',
+      '/add': 'http://localhost:8080',
     },
   },
 })

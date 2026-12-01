@@ -12,10 +12,10 @@ export type Task = {
   id: number
   title: string
   /** YYYY-MM-DD（ローカル日付） */
-  date: string
+  dueDate: string
   /** HH:mm（任意） */
-  time?: string
-  done: boolean
+  dueTime?: string | null
+  isDone: boolean
   /** 完了時に記録する学習報告 */
   report?: Report
   /** 学習時間（時間単位。例: 1.5） */
