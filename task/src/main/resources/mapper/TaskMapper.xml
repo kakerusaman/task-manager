@@ -16,7 +16,7 @@
     <result property="updatedAt"   column="updated_at"/>
   </association>
 
-  <association property="report" javaType="com.example.task.model.TTaskReports">
+  <association property="taskReports" javaType="com.example.task.model.TTaskReports">
     <id     property="taskId"      column="r_task_id"/>
     <result property="summary"     column="r_summary"/>
     <result property="explanation" column="r_explanation"/>
