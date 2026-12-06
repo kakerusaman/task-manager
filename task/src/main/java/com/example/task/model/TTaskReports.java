@@ -3,12 +3,17 @@ package com.example.task.model;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
-public record TTaskReports(
-    Integer taskId,
-    String summary,
-    String explanation,
-    String example,
-    int hours,
-    OffsetDateTime createdAt,
-    OffsetDateTime updatedAt
-) {}
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data 
+@NoArgsConstructor 
+public class TTaskReports {
+    private Integer taskId;
+    private String summary;
+    private String explanation;
+    private String example;
+    private int hours;
+    private OffsetDateTime createdAt;
+    private OffsetDateTime updatedAt;
+}
