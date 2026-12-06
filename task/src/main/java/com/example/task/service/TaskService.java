@@ -4,7 +4,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.example.task.form.TaskForm;
-import com.example.task.model.TaskRow;
+import com.example.task.model.TTaskReports;
+import com.example.task.model.TTaskWithReport;
 
 /**
  * タスクサービスのインターフェース
@@ -13,10 +14,8 @@ import com.example.task.model.TaskRow;
 public interface TaskService {
     /**
      * タスク情報を取得する
-     * @param today
-     * @return
      */
-    List<TaskRow> findTask(LocalDate today);
+    List<TTaskWithReport> findTask();
 
     /**
      * タスク情報を登録する

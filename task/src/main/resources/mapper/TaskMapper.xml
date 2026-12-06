@@ -3,9 +3,43 @@
   "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.example.task.repository.TaskRepository">
-    <select id="findAll" resultType="com.example.task.model.TaskRow">
-        SELECT * FROM t_tasks ORDER BY due_date, due_time
-    </select>
+    <resultMap id="taskWithReportMap" type="com.example.task.model.TTaskWithReport">
+  <association property="task" javaType="com.example.task.model.TTask">
+    <id     property="id"          column="id"/>
+    <result property="userId"      column="user_id"/>
+    <result property="title"       column="title"/>
+    <result property="dueDate"     column="due_date"/>
+    <result property="dueTime"     column="due_time"/>
+    <result property="isDone"      column="is_done"/>
+    <result property="completedAt" column="completed_at"/>
+    <result property="createdAt"   column="created_at"/>
+    <result property="updatedAt"   column="updated_at"/>
+  </association>
+
+  <association property="report" javaType="com.example.task.model.TTaskReports">
+    <id     property="taskId"      column="r_task_id"/>
+    <result property="summary"     column="r_summary"/>
+    <result property="explanation" column="r_explanation"/>
+    <result property="example"     column="r_example"/>
+    <result property="hours"       column="r_hours"/>
+    <result property="createdAt"   column="r_created_at"/>
+    <result property="updatedAt"   column="r_updated_at"/>
+  </association>
+</resultMap>
+
+<select id="findAll" resultMap="taskWithReportMap">
+  SELECT t.id, t.user_id, t.title, t.due_date, t.due_time, t.is_done,
+         t.completed_at, t.created_at, t.updated_at,
+         r.task_id    AS r_task_id,
+         r.summary    AS r_summary,
+         r.explanation AS r_explanation,
+         r.example    AS r_example,
+         r.hours      AS r_hours,
+         r.created_at AS r_created_at,
+         r.updated_at AS r_updated_at
+  FROM task_app.t_tasks AS t
+  LEFT OUTER JOIN task_app.t_task_reports AS r ON t.id = r.task_id
+</select>
 
     <insert id="insertTasks">
         INSERT INTO t_tasks (user_id, title, due_date, due_time)

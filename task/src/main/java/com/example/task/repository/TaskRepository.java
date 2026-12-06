@@ -8,11 +8,12 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.example.task.form.TaskForm;
-import com.example.task.model.TaskRow;
+import com.example.task.model.TTaskReports;
+import com.example.task.model.TTaskWithReport;
 
 @Mapper 
 public interface TaskRepository {
-    List<TaskRow> findAll(@Param("today") LocalDate toDay);
+    List<TTaskWithReport> findAll();
 
     boolean insertTasks(@Param("userId") Long userId, @Param("form") TaskForm form);
 }

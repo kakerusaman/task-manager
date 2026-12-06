@@ -2,7 +2,7 @@ package com.example.task.controller;
 
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.task.model.Report;
+import com.example.task.model.TTaskWithReport;
 import com.example.task.model.TTask;
 import com.example.task.service.TaskService;
 import com.example.task.form.TaskForm;
@@ -34,13 +34,11 @@ public class TaskController {
      * @return
      */
     @GetMapping("task")
-    public List<TTask> getTask() {
+    public List<TTaskWithReport> getTask() {
 
-        taskService.findTask(LocalDate.now());
-        return List.of(
-            new TTask(1L, 1L, "資料を作る", LocalDate.now(), LocalTime.now(), false, OffsetDateTime.now(),OffsetDateTime.now(),OffsetDateTime.now(),
-            new Report("hgoe", "hoge" , "hoge"))
-        );
+        List<TTaskWithReport> tasks = taskService.findTask();
+
+        return tasks;
     }
 
     /**

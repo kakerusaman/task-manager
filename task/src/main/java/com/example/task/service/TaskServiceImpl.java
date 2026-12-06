@@ -7,7 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.task.form.TaskForm;
-import com.example.task.model.TaskRow;
+import com.example.task.model.TTaskReports;
+import com.example.task.model.TTaskWithReport;
 import com.example.task.repository.TaskRepository;
 
 import jakarta.annotation.Resource;
@@ -24,8 +25,8 @@ public class TaskServiceImpl implements TaskService {
     private TaskRepository taskRepository;
 
     @Override 
-    public List<TaskRow> findTask(LocalDate toDay) {
-        return taskRepository.findAll(toDay);
+    public List<TTaskWithReport> findTask() {
+        return taskRepository.findAll();
     }
 
     @Override 
