@@ -13,8 +13,7 @@ public record TTask (
     boolean isDone,
     OffsetDateTime completedAt,
     OffsetDateTime createdAt,
-    OffsetDateTime updatedAt,
-    Report report
+    OffsetDateTime updatedAt
 ) {}
     
 
