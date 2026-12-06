@@ -4,16 +4,21 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 
-public record TTask (
-    Long id,
-    Long userId,
-    String title,
-    LocalDate dueDate,
-    LocalTime dueTime,
-    boolean isDone,
-    OffsetDateTime completedAt,
-    OffsetDateTime createdAt,
-    OffsetDateTime updatedAt
-) {}
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data 
+@NoArgsConstructor 
+public class TTask {
+    private Long id;
+    private Long userId;
+    private String title;
+    private LocalDate dueDate;
+    private LocalTime dueTime;
+    private boolean isDone;
+    private OffsetDateTime completedAt;
+    private OffsetDateTime createdAt;
+    private OffsetDateTime updatedAt;
+}
     
 
