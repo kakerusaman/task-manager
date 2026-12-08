@@ -4,13 +4,20 @@ import SideNav from './components/SideNav'
 import TaskAddPanel from './components/TaskAddPanel'
 import TaskDialog from './components/TaskDialog'
 import TaskList from './components/TaskList'
-import type { Mode, Report, Task } from './types'
+import type { Mode, ReportText, TaskWithReport } from './types'
 import { formatLongDate, parseDateKey, toDateKey } from './utils/date'
 import './App.css'
 
+/** タスク一覧を取得する（GET /task） */
+const fetchTasks = async (): Promise<TaskWithReport[]> => {
+  const res = await fetch('/task')
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.json()
+}
+
 export default function App() {
   const todayKey = toDateKey(new Date())
-  const [tasks, setTasks] = useState<Task[]>([]) // ← 初期値を空配列に
+  const [tasks, setTasks] = useState<TaskWithReport[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedKey, setSelectedKey] = useState(todayKey)
@@ -18,14 +25,9 @@ export default function App() {
   const [openId, setOpenId] = useState<number | null>(null)
 
   useEffect(() => {
-    const fetchTasks = async () => {
+    const load = async () => {
       try {
-        const res = await fetch('/task')
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`)
-        }
-        const data: Task[] = await res.json()
-        setTasks(data)
+        setTasks(await fetchTasks())
       } catch (e) {
         setError('タスクの取得に失敗しました')
         console.error('エラー:', e)
@@ -33,14 +35,14 @@ export default function App() {
         setLoading(false)
       }
     }
-    fetchTasks()
+    load()
   }, [])
 
   // 日付ごとのタスク件数（カレンダーの印に使う）
   const taskCounts = useMemo(() => {
     const counts: Record<string, number> = {}
-    tasks.forEach((item) => {
-      counts[item.dueDate] = (counts[item.dueDate] ?? 0) + 1
+    tasks.forEach(({ task }) => {
+      counts[task.dueDate] = (counts[task.dueDate] ?? 0) + 1
     })
     return counts
   }, [tasks])
@@ -49,8 +51,8 @@ export default function App() {
   const selectedTasks = useMemo(
     () =>
       tasks
-        .filter((t) => t.dueDate === selectedKey)
-        .sort((a, b) => (a.dueTime ?? '99:99').localeCompare(b.dueTime ?? '99:99')),
+        .filter((item) => item.task.dueDate === selectedKey)
+        .sort((a, b) => (a.task.dueTime ?? '99:99').localeCompare(b.task.dueTime ?? '99:99')),
     [tasks, selectedKey],
   )
 
@@ -59,9 +61,9 @@ export default function App() {
   if (loading) return <p>読み込み中...</p>
   if (error) return <p>{error}</p>
 
-  const openTask = tasks.find((t) => t.id === openId) ?? null
+  const openItem = tasks.find((item) => item.task.id === openId) ?? null
 
-  // タスクを選択中の日に追加する（idはDB連携までの仮採番）
+  // タスクを選択中の日に追加する（POST /add）
   const addTask = async (title: string, time: string | undefined) => {
     try {
       const res = await fetch('/add', {
@@ -69,31 +71,51 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title,
-          dueDate: selectedKey,   // "YYYY-MM-DD" 形式であること
+          dueDate: selectedKey, // "YYYY-MM-DD" 形式
           dueTime: time ?? null,
         }),
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
-      // サーバーが採番した id を含む Task を受け取って追加する
-      const created: Task = await res.json()
-      setTasks((prev) => [...prev, created])
+      // 返却される形に依存しないよう、追加後に一覧を取り直す
+      setTasks(await fetchTasks())
     } catch (e) {
       console.error('追加エラー:', e)
       alert('タスクの追加に失敗しました')
     }
   }
 
-  const deleteTask = (id: number) => setTasks((prev) => prev.filter((t) => t.id !== id))
+  // ※ 削除・完了・未完了に戻すは、まだ画面上の更新だけ（APIにはつないでいない）
+  const deleteTask = (id: number) => setTasks((prev) => prev.filter((item) => item.task.id !== id))
 
   // 「閉じる」：学習報告・学習時間を保存して、タスクを完了にする
-  const completeTask = (id: number, report: Report, hours: number | undefined) => {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: true, report, hours } : t)))
+  const completeTask = (id: number, text: ReportText, hours: number | undefined) => {
+    const now = new Date().toISOString()
+    setTasks((prev) =>
+      prev.map((item) =>
+        item.task.id !== id
+          ? item
+          : {
+              task: { ...item.task, done: true, completedAt: now, updatedAt: now },
+              taskReports: {
+                taskId: id,
+                ...text,
+                hours: hours ?? null,
+                createdAt: item.taskReports?.createdAt ?? now,
+                updatedAt: now,
+              },
+            },
+      ),
+    )
     setOpenId(null)
   }
 
   const reopenTask = (id: number) => {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: false } : t)))
+    setTasks((prev) =>
+      prev.map((item) =>
+        item.task.id === id ? { ...item, task: { ...item.task, done: false, completedAt: null } } : item,
+      ),
+    )
     setOpenId(null)
   }
 
@@ -138,7 +160,7 @@ export default function App() {
       </div>
 
       <TaskDialog
-        task={openTask}
+        item={openItem}
         onDismiss={() => setOpenId(null)}
         onComplete={completeTask}
         onReopen={reopenTask}

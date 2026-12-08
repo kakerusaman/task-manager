@@ -1,23 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Report, Task } from '../types'
+import type { ReportText, TaskWithReport } from '../types'
 import { formatLongDate, parseDateKey } from '../utils/date'
 import { maskKeys } from '../utils/mask'
+import { toHHmm } from '../utils/time'
 import MaskedText from './MaskedText'
 import MaskField from './MaskField'
 
 type Props = {
-  /** 開くタスク。null のときはダイアログを閉じる */
-  task: Task | null
+  /** 開くタスク（報告つき）。null のときはダイアログを閉じる */
+  item: TaskWithReport | null
   /** 保存せずに閉じたとき（Esc・背景クリック） */
   onDismiss: () => void
   /** 「閉じる」ボタン：保存して完了にする */
-  onComplete: (id: number, report: Report, hours: number | undefined) => void
+  onComplete: (id: number, report: ReportText, hours: number | undefined) => void
   /** 完了を取り消す */
   onReopen: (id: number) => void
 }
 
-const SECTIONS: { key: keyof Report; label: string; placeholder: string }[] = [
+const SECTIONS: { key: keyof ReportText; label: string; placeholder: string }[] = [
   { key: 'summary', label: '概要', placeholder: '例：VPCは、AWS上に作る自分専用の仮想ネットワーク。' },
   {
     key: 'explanation',
@@ -31,20 +32,20 @@ const SECTIONS: { key: keyof Report; label: string; placeholder: string }[] = [
   },
 ]
 
-const EMPTY_REPORT: Report = { summary: '', explanation: '', example: '' }
+const EMPTY_TEXT: ReportText = { summary: '', explanation: '', example: '' }
 
-const hasContent = (r: Report) => SECTIONS.some((s) => r[s.key].trim() !== '')
+const hasContent = (r: ReportText) => SECTIONS.some((s) => r[s.key].trim() !== '')
 
-export default function TaskDialog({ task, onDismiss, onComplete, onReopen }: Props) {
+export default function TaskDialog({ item, onDismiss, onComplete, onReopen }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
 
-  // task の有無に合わせて、標準の <dialog> を開閉する
+  // item の有無に合わせて、標準の <dialog> を開閉する
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (task && !dialog.open) dialog.showModal()
-    if (!task && dialog.open) dialog.close()
-  }, [task])
+    if (item && !dialog.open) dialog.showModal()
+    if (!item && dialog.open) dialog.close()
+  }, [item])
 
   return (
     <dialog
@@ -57,23 +58,32 @@ export default function TaskDialog({ task, onDismiss, onComplete, onReopen }: Pr
         if (e.target === ref.current) ref.current?.close()
       }}
     >
-      {task && <DialogBody key={task.id} task={task} onComplete={onComplete} onReopen={onReopen} />}
+      {item && <DialogBody key={item.task.id} item={item} onComplete={onComplete} onReopen={onReopen} />}
     </dialog>
   )
 }
 
-type BodyProps = Pick<Props, 'onComplete' | 'onReopen'> & { task: Task }
+type BodyProps = Pick<Props, 'onComplete' | 'onReopen'> & { item: TaskWithReport }
 type ViewMode = 'edit' | 'review'
 
-function DialogBody({ task, onComplete, onReopen }: BodyProps) {
-  const initial = task.report ?? EMPTY_REPORT
-  const [report, setReport] = useState<Report>(initial)
-  const [hours, setHours] = useState(task.hours !== undefined ? String(task.hours) : '')
+function DialogBody({ item, onComplete, onReopen }: BodyProps) {
+  const { task, taskReports } = item
+  const initial: ReportText = taskReports
+    ? {
+        summary: taskReports.summary,
+        explanation: taskReports.explanation,
+        example: taskReports.example,
+      }
+    : EMPTY_TEXT
+
+  const [report, setReport] = useState<ReportText>(initial)
+  const [hours, setHours] = useState(taskReports?.hours != null ? String(taskReports.hours) : '')
   const [error, setError] = useState('')
   // 完了済みで内容があるときは、復習モードから開く
   const [mode, setMode] = useState<ViewMode>(task.done && hasContent(initial) ? 'review' : 'edit')
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set())
 
+  const time = toHHmm(task.dueTime)
   const allKeys = SECTIONS.flatMap((s) => maskKeys(s.key, report[s.key]))
 
   const toggleMask = (key: string) =>
@@ -117,8 +127,8 @@ function DialogBody({ task, onComplete, onReopen }: BodyProps) {
       <header className="dialog-head">
         <h2 id="dialog-title">{task.title}</h2>
         <p>
-          {formatLongDate(parseDateKey(task.date))}
-          {task.time ? ` ${task.time}` : ''}
+          {formatLongDate(parseDateKey(task.dueDate))}
+          {time ? ` ${time}` : ''}
         </p>
       </header>
 

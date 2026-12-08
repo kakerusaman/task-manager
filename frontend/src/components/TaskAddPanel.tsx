@@ -1,14 +1,15 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Task } from '../types'
+import type { TaskWithReport } from '../types'
 import { formatLongDate, parseDateKey } from '../utils/date'
+import { toHHmm } from '../utils/time'
 
 type Props = {
   /** 追加先の日付（カレンダーで選んだ日） */
   dateKey: string
   todayKey: string
   /** その日に登録済みのタスク */
-  tasks: Task[]
+  tasks: TaskWithReport[]
   onAdd: (title: string, time: string | undefined) => void
   onDelete: (id: number) => void
 }
@@ -87,9 +88,9 @@ export default function TaskAddPanel({ dateKey, todayKey, tasks, onAdd, onDelete
           <p className="empty">まだタスクがありません。上のフォームから追加してください。</p>
         ) : (
           <ul className="added-list">
-            {tasks.map((task) => (
+            {tasks.map(({ task }) => (
               <li key={task.id} className="added-item">
-                <span className="added-time">{task.time ?? '時刻なし'}</span>
+                <span className="added-time">{toHHmm(task.dueTime) ?? '時刻なし'}</span>
                 <span className="added-title">
                   {task.title}
                   {task.done && <span className="badge">完了</span>}

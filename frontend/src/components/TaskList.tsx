@@ -1,13 +1,14 @@
-import type { Task } from '../types'
+import type { TaskWithReport } from '../types'
+import { toHHmm } from '../utils/time'
 
 type Props = {
   title: string
-  tasks: Task[]
+  tasks: TaskWithReport[]
   onOpen: (id: number) => void
 }
 
 export default function TaskList({ title, tasks, onOpen }: Props) {
-  const doneCount = tasks.filter((t) => t.done).length
+  const doneCount = tasks.filter((item) => item.task.done).length
   const percent = tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100)
 
   return (
@@ -35,23 +36,27 @@ export default function TaskList({ title, tasks, onOpen }: Props) {
       ) : (
         <>
           <ul className="task-list">
-            {tasks.map((task) => (
-              <li key={task.id} className={task.done ? 'task done' : 'task'}>
-                <button type="button" className="task-row" onClick={() => onOpen(task.id)}>
-                  <span className="check" aria-hidden="true">
-                    ✓
-                  </span>
-                  <span className="task-title">
-                    <span className="sr-only">{task.done ? '完了：' : '未完了：'}</span>
-                    {task.title}
-                  </span>
-                  <span className="task-meta">
-                    {task.hours !== undefined && <span>{task.hours}時間</span>}
-                    {task.time && <time>{task.time}</time>}
-                  </span>
-                </button>
-              </li>
-            ))}
+            {tasks.map(({ task, taskReports }) => {
+              const time = toHHmm(task.dueTime)
+              const hours = taskReports?.hours ?? null
+              return (
+                <li key={task.id} className={task.done ? 'task done' : 'task'}>
+                  <button type="button" className="task-row" onClick={() => onOpen(task.id)}>
+                    <span className="check" aria-hidden="true">
+                      ✓
+                    </span>
+                    <span className="task-title">
+                      <span className="sr-only">{task.done ? '完了：' : '未完了：'}</span>
+                      {task.title}
+                    </span>
+                    <span className="task-meta">
+                      {hours !== null && <span>{hours}時間</span>}
+                      {time && <time>{time}</time>}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
           </ul>
           <p className="hint">タスクを押すと、学んだことと学習時間を記録できます。</p>
         </>
