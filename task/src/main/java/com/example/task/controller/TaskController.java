@@ -36,6 +36,9 @@ public class TaskController {
     @GetMapping("task")
     public List<TTaskWithReport> getTask() {
 
+        /*  今現在はタスクの表示をID指定なしで取得しているためID取得してから検索をかけるようにする
+        また、タスクの全権取得ではなく、1ヶ月単位でタスクを取得可能にする*/
+
         List<TTaskWithReport> tasks = taskService.findTask();
 
         return tasks;
