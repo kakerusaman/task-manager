@@ -39,8 +39,8 @@ export default function App() {
   // 日付ごとのタスク件数（カレンダーの印に使う）
   const taskCounts = useMemo(() => {
     const counts: Record<string, number> = {}
-    tasks.forEach((t) => {
-      counts[t.dueDate] = (counts[t.dueDate] ?? 0) + 1
+    tasks.forEach((item) => {
+      counts[item.due_date] = (counts[item.task.dueDate] ?? 0) + 1
     })
     return counts
   }, [tasks])
