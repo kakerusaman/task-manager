@@ -40,7 +40,7 @@ export default function App() {
   const taskCounts = useMemo(() => {
     const counts: Record<string, number> = {}
     tasks.forEach((item) => {
-      counts[item.due_date] = (counts[item.task.dueDate] ?? 0) + 1
+      counts[item.dueDate] = (counts[item.dueDate] ?? 0) + 1
     })
     return counts
   }, [tasks])

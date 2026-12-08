@@ -1,5 +1,5 @@
 /** 学習報告（マスク用の {{ }} を含んだ文字列のまま保存する） */
-export type TaskReport = {
+export type Report = {
   taskId: number;
   summary: string;
   explanation: string;
