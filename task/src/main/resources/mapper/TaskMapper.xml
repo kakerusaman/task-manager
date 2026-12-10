@@ -42,7 +42,7 @@
 </select>
 
     <insert id="insertTasks">
-        INSERT INTO t_tasks (user_id, title, due_date, due_time)
+        INSERT INTO task_app.t_tasks (user_id, title, due_date, due_time)
         VALUES (#{userId}, #{form.title}, #{form.dueDate}, #{form.dueTime})
     </insert>
 </mapper>
