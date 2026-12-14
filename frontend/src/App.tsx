@@ -85,29 +85,32 @@ export default function App() {
     }
   }
 
-  // ※ 削除・完了・未完了に戻すは、まだ画面上の更新だけ（APIにはつないでいない）
+  // ※ 削除・未完了に戻すは、まだ画面上の更新だけ（APIにはつないでいない）
   const deleteTask = (id: number) => setTasks((prev) => prev.filter((item) => item.task.id !== id))
 
-  // 「閉じる」：学習報告・学習時間を保存して、タスクを完了にする
-  const completeTask = (id: number, text: ReportText, hours: number | undefined) => {
-    const now = new Date().toISOString()
-    setTasks((prev) =>
-      prev.map((item) =>
-        item.task.id !== id
-          ? item
-          : {
-              task: { ...item.task, done: true, completedAt: now, updatedAt: now },
-              taskReports: {
-                taskId: id,
-                ...text,
-                hours: hours ?? null,
-                createdAt: item.taskReports?.createdAt ?? now,
-                updatedAt: now,
-              },
-            },
-      ),
-    )
-    setOpenId(null)
+  // 「閉じる」：学習報告・学習時間を保存して、タスクを完了にする（PUT /task/{id}/complete）
+  // URL の {id} が t_task_reports.task_id になり、t_tasks.id と紐づく
+  const completeTask = async (id: number, text: ReportText, hours: number | undefined) => {
+    try {
+      const res = await fetch(`/task/${id}/complete`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          summary: text.summary,
+          explanation: text.explanation,
+          example: text.example,
+          hours: hours ?? null,
+        }),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+
+      // DBに保存された内容を、取り直して表示する
+      setTasks(await fetchTasks())
+      setOpenId(null) // 成功したときだけ閉じる（失敗時は入力内容を残す）
+    } catch (e) {
+      console.error('完了エラー:', e)
+      alert('タスクの完了に失敗しました')
+    }
   }
 
   const reopenTask = (id: number) => {
