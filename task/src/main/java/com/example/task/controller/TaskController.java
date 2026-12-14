@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.task.model.TTaskWithReport;
 import com.example.task.model.TTask;
 import com.example.task.service.TaskService;
+import com.example.task.form.ReportForm;
 import com.example.task.form.TaskForm;
 
 import java.time.LocalDate;
@@ -19,6 +20,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
 
 
 
@@ -50,8 +54,23 @@ public class TaskController {
     @PostMapping("add")
     public String addTask(@RequestBody TaskForm task) {
         //TODO: process POST request
-        boolean returt = taskService.insertTask(1L, task);
+        taskService.insertTask(1L, task);
         return "OK!";
+    }
+
+    /**
+     * 概要・解説・具体例の追加
+     */
+    @PutMapping("task/{taskId}/complete")
+    public String putMethodName(@PathVariable Long taskId, @RequestBody ReportForm report) {
+        
+        // 最初にtask_idとidが同一のものか確認をとる
+        // 同じものと判断できた場合はそのまま登録、すでに存在しているならば更新をかける
+        // 同じものではなかった場合はエラーを表示させる
+        // 1は今のところユーザーID
+        taskService.taskComplete(1L,taskId, report);
+        
+        return "OK";
     }
     
     
