@@ -45,4 +45,26 @@
         INSERT INTO task_app.t_tasks (user_id, title, due_date, due_time)
         VALUES (#{userId}, #{form.title}, #{form.dueDate}, #{form.dueTime})
     </insert>
+
+<select id="existsTaskByIdAndUserId" resultType="boolean">
+  SELECT EXISTS (
+    SELECT 1 FROM task_app.t_tasks t WHERE t.id = #{taskId} AND t.user_id = #{userId}
+  )
+</select>
+
+<select id="existsReportByTaskId" resultType="boolean">
+  SELECT EXISTS (
+    SELECT 1 FROM task_app.t_task_reports r WHERE r.id = #{taskId}
+  )
+</select>
+
+<insert id="insertTaskComplete">
+  INSERT INTO task_app.t_task_reports (task_id, summary, explanation, example, hours)
+  VALUES (#{taskId}, #{report.summary}, #{report.explanation}, #{report.example}, #{report.hours})
+</insert>
+
+<update id="unpdateTaskComplete">
+  UPDATE FROM t_task_reports SET summary = #{report.summary}, explanatiion = #{report.explanation}, example = #{report.example}
+  hours = #{report.hours}, updated_at = now() WHERE task_id = #{taskId}
+</update>
 </mapper>

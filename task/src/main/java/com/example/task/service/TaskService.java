@@ -3,6 +3,7 @@ package com.example.task.service;
 import java.time.LocalDate;
 import java.util.List;
 
+import com.example.task.form.ReportForm;
 import com.example.task.form.TaskForm;
 import com.example.task.model.TTaskReports;
 import com.example.task.model.TTaskWithReport;
@@ -23,7 +24,9 @@ public interface TaskService {
      * @param task
      * @return
      */
-    boolean insertTask(Long userId, TaskForm task);
+    void insertTask(Long userId, TaskForm task);
+
+    void taskComplete(Long userId, Long taskId, ReportForm report);
     
     
 }

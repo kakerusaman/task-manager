@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.util.List;
 
+import com.example.task.form.ReportForm;
 import com.example.task.form.TaskForm;
 import com.example.task.model.TTaskReports;
 import com.example.task.model.TTaskWithReport;
@@ -15,5 +16,13 @@ import com.example.task.model.TTaskWithReport;
 public interface TaskRepository {
     List<TTaskWithReport> findAll();
 
-    boolean insertTasks(@Param("userId") Long userId, @Param("form") TaskForm form);
+    void insertTasks(@Param("userId") Long userId, @Param("form") TaskForm form);
+
+    boolean existsTaskByIdAndUserId(@Param("userId") Long userId, @Param("taskId") Long taskId);
+
+    boolean existsReportByTaskId(@Param("taskId") Long taskId);
+
+    void insertTaskComplete(@Param("taskId") Long taskId, @Param("report") ReportForm report);
+
+    void unpdateTaskComplete(@Param("taskId") Long taskId, @Param("report") ReportForm report);
 }
