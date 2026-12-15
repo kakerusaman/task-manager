@@ -54,7 +54,7 @@
 
 <select id="existsReportByTaskId" resultType="boolean">
   SELECT EXISTS (
-    SELECT 1 FROM task_app.t_task_reports r WHERE r.id = #{taskId}
+    SELECT 1 FROM task_app.t_task_reports r WHERE r.task_id = #{taskId}
   )
 </select>
 
@@ -64,7 +64,7 @@
 </insert>
 
 <update id="unpdateTaskComplete">
-  UPDATE FROM t_task_reports SET summary = #{report.summary}, explanatiion = #{report.explanation}, example = #{report.example}
+  UPDATE task_app.t_task_reports SET summary = #{report.summary}, explanation = #{report.explanation}, example = #{report.example},
   hours = #{report.hours}, updated_at = now() WHERE task_id = #{taskId}
 </update>
 </mapper>
