@@ -31,4 +31,4 @@ export type TaskWithReport = {
 };
 
 /** 画面の表示モード（左の切り替えで選ぶ） */
-export type Mode = 'add' | 'manage'
+export type Mode = 'add' | 'manage' | 'settings'

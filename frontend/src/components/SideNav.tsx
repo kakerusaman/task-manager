@@ -8,6 +8,7 @@ type Props = {
 const ITEMS: { mode: Mode; label: string }[] = [
   { mode: 'add', label: 'タスク入力' },
   { mode: 'manage', label: '今日のタスク' },
+  { mode: 'settings', label: '設定' },
 ]
 
 export default function SideNav({ mode, onChange }: Props) {

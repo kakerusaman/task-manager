@@ -6,6 +6,8 @@ import TaskDialog from './components/TaskDialog'
 import TaskList from './components/TaskList'
 import type { Mode, ReportText, TaskWithReport } from './types'
 import { formatLongDate, parseDateKey, toDateKey } from './utils/date'
+import SettingsPanel from './components/SettingsPanel'
+import { useSettings } from './hooks/useSettings'
 import './App.css'
 
 /** タスク一覧を取得する（GET /task） */
@@ -23,6 +25,7 @@ export default function App() {
   const [selectedKey, setSelectedKey] = useState(todayKey)
   const [mode, setMode] = useState<Mode>('manage')
   const [openId, setOpenId] = useState<number | null>(null)
+  const { settings, updateSettings } = useSettings()
 
   useEffect(() => {
     const load = async () => {
@@ -142,22 +145,28 @@ export default function App() {
         <SideNav mode={mode} onChange={setMode} />
 
         <main className="layout">
-          <Calendar
-            selectedKey={selectedKey}
-            todayKey={todayKey}
-            taskCounts={taskCounts}
-            onSelect={setSelectedKey}
-          />
-          {mode === 'add' ? (
-            <TaskAddPanel
-              dateKey={selectedKey}
-              todayKey={todayKey}
-              tasks={selectedTasks}
-              onAdd={addTask}
-              onDelete={deleteTask}
-            />
+          {mode === 'settings' ? (
+            <SettingsPanel settings={settings} onChange={updateSettings} />
           ) : (
-            <TaskList title={listTitle} tasks={selectedTasks} onOpen={setOpenId} />
+            <>
+              <Calendar
+                selectedKey={selectedKey}
+                todayKey={todayKey}
+                taskCounts={taskCounts}
+                onSelect={setSelectedKey}
+              />
+              {mode === 'add' ? (
+                <TaskAddPanel
+                  dateKey={selectedKey}
+                  todayKey={todayKey}
+                  tasks={selectedTasks}
+                  onAdd={addTask}
+                  onDelete={deleteTask}
+                />
+              ) : (
+                <TaskList title={listTitle} tasks={selectedTasks} onOpen={setOpenId} />
+              )}
+            </>
           )}
         </main>
       </div>
