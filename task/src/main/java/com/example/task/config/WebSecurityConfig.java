@@ -14,8 +14,8 @@ public class WebSecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) {
         // authorizeHttpRequests URLごとのアクセス権限を設定
         http .authorizeHttpRequests((requests) -> requests
-            .requestMatchers("/", ".home").permitAll()
-            .anyRequest().authenticated()
+            .requestMatchers("/login", "/register").permitAll() // ログインをしていなくてもアクセスできるパスを設定する
+            .anyRequest().authenticated() // 上記のアクセス制限以外のものは全てログインをしていないとアクセスできないことを設定している
     )
     .formLogin((form) -> form
         .loginPage("/login")
