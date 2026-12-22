@@ -16,12 +16,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class LoginController {
     
     /**
-     * 初期表示
+     * ログイン処理
      */
-    @RequestMapping(value = "login", method=RequestMethod.GET)
+    @RequestMapping(value = "login", method=RequestMethod.POST)
     public String login(Model model) {
-        model.addAttribute("message", "hoge");
-        return "login";
+        
+        return "OK";
     }
     
 }

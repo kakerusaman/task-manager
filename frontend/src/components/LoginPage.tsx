@@ -12,7 +12,7 @@ export default function LoginPage() {
     setError(null)
 
     try {
-      const res = await fetch('/login', {
+      const res = await fetch('/login/authenticate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ username, password }),
