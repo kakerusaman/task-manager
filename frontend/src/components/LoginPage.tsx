@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './LoginPage.css'
 
 export default function LoginPage() {
+  const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -18,17 +20,20 @@ export default function LoginPage() {
         body: new URLSearchParams({ username, password }),
       })
 
-      if (res.redirected) {
-        window.location.href = res.url
-        return
-      }
-
-      if (!res.ok) {
-        setError('ユーザー名またはパスワードが正しくありません。')
-      }
-    } catch {
-      setError('ログインに失敗しました。もう一度お試しください。')
+    if (res.ok) {
+      navigate('/')        // Reactの画面を切り替える（ページの再読み込みなし）
+      return
     }
+
+    if (res.status === 401) {
+      setError('ユーザー名またはパスワードが正しくありません。')
+      return
+    }
+
+    setError(`ログインに失敗しました（${res.status}）`)
+  } catch {
+    setError('サーバーに接続できませんでした。')
+  }
   }
 
   return (
