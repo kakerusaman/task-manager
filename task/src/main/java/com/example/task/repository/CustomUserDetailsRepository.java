@@ -9,5 +9,5 @@ public interface CustomUserDetailsRepository {
      * ログイン画面で入力されたユーザーを検索する
      * @return
      */
-    TUser findUser();
+    TUser findUser(String userId);
 }
