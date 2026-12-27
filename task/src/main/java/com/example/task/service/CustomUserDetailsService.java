@@ -21,11 +21,11 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String userId) throws UsernameNotFoundException {
         // ユーザー情報を取得する
-        TUser account = customUseerDetailsRepository.findUser(userId);
+        TUser accousnt = customUseerDetailsRepository.findUser(userId);
         // ロック回数を取得する
         //String lockNum = 
         // パスワード誤り回数を取得する
         // String passwordNum = 
-        return new 
+        return new // Detailsを作成する
     }
 }
