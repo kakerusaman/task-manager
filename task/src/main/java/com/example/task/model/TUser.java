@@ -19,7 +19,11 @@ public class TUser {
     /**
      * パスワード
      */
-    private String passwordHash;
+    private String password;
+    /**
+     * ロール
+     */
+    private String role;
     /**
      * 作成時間
      */
