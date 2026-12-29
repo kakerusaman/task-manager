@@ -20,12 +20,18 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String userId) throws UsernameNotFoundException {
-        // ユーザー情報を取得する
-        TUser accousnt = customUseerDetailsRepository.findUser(userId);
-        // ロック回数を取得する
-        //String lockNum = 
-        // パスワード誤り回数を取得する
-        // String passwordNum = 
-        return new // Detailsを作成する
+        try {
+            // ユーザー情報を取得する
+            TUser user = customUseerDetailsRepository.findUser(userId);
+            // ロック回数を取得する
+            //String lockNum = 
+            // パスワード誤り回数を取得する
+            // String passwordNum = 
+            return new AccountUserDetails(user, "1", "1");
+        } catch (UsernameNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new UsernameNotFoundException("hoge", e);
+        }
     }
 }

@@ -26,7 +26,8 @@ public class AccountUserDetails implements UserDetails {
      */
     private String passwordNum;
 
-    public AccountUserDetails(String lockoutNum, String passwordNum) {
+    public AccountUserDetails(TUser user, String lockoutNum, String passwordNum) {
+        this.user = user;
         this.lockoutNum = lockoutNum;
         this.passwordNum = passwordNum;
     }
