@@ -44,6 +44,7 @@ public class WebSecurityConfig {
     @Bean
     public DaoAuthenticationProvider authenticationProvider(CustomUserDetailsService customUserDetailsService,
         PasswordEncoder passwordEncoder) {
+            // spring7系よりコンストラクタの引数に渡すようになったため気を付ける。
             DaoAuthenticationProvider provider = new DaoAuthenticationProvider(customUserDetailsService);
             provider.setPasswordEncoder(passwordEncoder);
             return provider;
