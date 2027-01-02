@@ -21,7 +21,7 @@ export default function LoginPage() {
       })
 
     if (res.ok) {
-      navigate('/')        // Reactの画面を切り替える（ページの再読み込みなし）
+      window.location.href = '/'  // ページをリロードしてセッションCookieを反映させる
       return
     }
 

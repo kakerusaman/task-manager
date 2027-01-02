@@ -15,11 +15,17 @@ import com.example.task.service.CustomUserDetailsService;
 @Configuration // 設定クラスであることを伝える
 @EnableWebSecurity // WebSecurity機能を有効にしている
 public class WebSecurityConfig {
-    @Bean 
-    SecurityFilterChain securityFilterChain(HttpSecurity http, DaoAuthenticationProvider authenticationProvider) throws Exception {
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http,
+            CustomUserDetailsService userDetailsService,
+            PasswordEncoder passwordEncoder) throws Exception {
+
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder);
+
         // authorizeHttpRequests URLごとのアクセス権限を設定
-        http 
-            .authenticationProvider(authenticationProvider)
+        http
+            .authenticationProvider(provider)
             .authorizeHttpRequests((requests) -> requests
             .requestMatchers("/login", "/register").permitAll() // ログインをしていなくてもアクセスできるパスを設定する
             .anyRequest().authenticated() // 上記のアクセス制限以外のものは全てログインをしていないとアクセスできないことを設定している
@@ -41,26 +47,6 @@ public class WebSecurityConfig {
     return http.build();
     }
 
-    @Bean
-    public DaoAuthenticationProvider authenticationProvider(CustomUserDetailsService customUserDetailsService,
-        PasswordEncoder passwordEncoder) {
-            // spring7系よりコンストラクタの引数に渡すようになったため気を付ける。
-            DaoAuthenticationProvider provider = new DaoAuthenticationProvider(customUserDetailsService);
-            provider.setPasswordEncoder(passwordEncoder);
-            return provider;
-        }
-
-    // // ★追加：メモリ上のユーザー（ステップ5でDBに切り替える）
-    // @Bean
-    // public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-    //     UserDetails taro = User.withUsername("taro")
-    //             .password(passwordEncoder.encode("password"))
-    //             .roles("USER")
-    //             .build();
-    //     return new InMemoryUserDetailsManager(taro);
-    // }
-
-    // ★追加：パスワードの照合方式
     @Bean
     public PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();

@@ -13,6 +13,11 @@ import './App.css'
 /** タスク一覧を取得する（GET /task） */
 const fetchTasks = async (): Promise<TaskWithReport[]> => {
   const res = await fetch('/task')
+  // 未認証で /login にリダイレクトされた場合、HTMLが返るので判定
+  const contentType = res.headers.get('content-type') ?? ''
+  if (!contentType.includes('application/json')) {
+    throw new Error('UNAUTHORIZED')
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.json()
 }
@@ -28,17 +33,30 @@ export default function App() {
   const { settings, updateSettings } = useSettings()
 
   useEffect(() => {
+    let cancelled = false
     const load = async () => {
       try {
-        setTasks(await fetchTasks())
+        const data = await fetchTasks()
+        if (!cancelled) {
+          setTasks(data)
+        }
       } catch (e) {
-        setError('タスクの取得に失敗しました')
-        console.error('エラー:', e)
+        if (!cancelled) {
+          if (e instanceof Error && e.message === 'UNAUTHORIZED') {
+            window.location.href = '/login'
+            return
+          }
+          setError('タスクの取得に失敗しました')
+          console.error('エラー:', e)
+        }
       } finally {
-        setLoading(false)
+        if (!cancelled) {
+          setLoading(false)
+        }
       }
     }
     load()
+    return () => { cancelled = true }
   }, [])
 
   // 日付ごとのタスク件数（カレンダーの印に使う）
